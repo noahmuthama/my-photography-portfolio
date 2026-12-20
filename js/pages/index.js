@@ -46,5 +46,16 @@ async function load(code, tried) {
     render(d);
   } catch { app.innerHTML = '<p class="muted center">Portfolio not found.</p>'; }
 }
-if (!slug) app.innerHTML = '<h1>Welcome</h1><p class="muted">Open a portfolio link to view work, or sign in to create your own.</p>';
-else load();
+async function directory() {
+  app.innerHTML = '<h1>Photographers</h1><p class="muted">Loading...</p>';
+  try {
+    const list = await api('listPublic');
+    document.title = 'Portfolio';
+    app.innerHTML = '<h1>Photographers</h1><p class="muted">Browse portfolios of photography and videography.</p><div class="grid" id="dir"></div>';
+    app.querySelector('#dir').innerHTML = list.length ? list.map(p => `<div class="item"><a href="?p=${encodeURIComponent(p.slug)}" style="text-decoration:none;color:inherit;display:block">
+      ${p.coverId ? `<img loading="lazy" style="cursor:pointer" src="${img(p.coverId, 800)}" alt="${esc(p.title)}">` : ''}
+      <p><strong style="color:var(--text)">${esc(p.title)}</strong><br>${esc(p.bio) || esc(p.count) + ' works'}</p></a></div>`).join('')
+      : '<p class="muted">No portfolios yet. Sign in to create yours.</p>';
+  } catch { app.innerHTML = '<h1>Photographers</h1><p class="muted">Could not load portfolios. Check your connection and try again.</p>'; }
+}
+if (!slug) directory(); else load();
